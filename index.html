@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>叢林遠征性向測驗</title>
+  <style>
+    :root{
+      --bg:#07110d;
+      --card:rgba(10,22,16,.72);
+      --card2:rgba(10,22,16,.86);
+      --line:rgba(214, 255, 226, .14);
+      --text:rgba(240,255,246,.92);
+      --muted:rgba(240,255,246,.68);
+      --accent:rgba(140,255,201,.95);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "PingFang TC","Noto Sans TC","Microsoft JhengHei", sans-serif;
+      color:var(--text);
+      background: var(--bg);
+      min-height:100svh;
+      overflow-x:hidden;
+    }
+    .bg{
+      position:fixed; inset:0;
+      background:
+        radial-gradient(900px 600px at 50% 0%, rgba(140,255,201,.22), transparent 60%),
+        radial-gradient(800px 500px at 10% 30%, rgba(120,190,255,.10), transparent 60%),
+        radial-gradient(700px 500px at 90% 55%, rgba(255,170,120,.10), transparent 60%),
+        url("./assets/bg.webp");
+      background-size: cover;
+      background-position: center;
+      filter: blur(10px) saturate(1.15);
+      transform: scale(1.08);
+      opacity:.55;
+      z-index:-2;
+    }
+    .vignette{
+      position:fixed; inset:-2px;
+      background: radial-gradient(1200px 700px at 50% 30%, transparent 35%, rgba(0,0,0,.64) 80%);
+      z-index:-1;
+      pointer-events:none;
+    }
+    .wrap{
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 18px 44px;
+    }
+    .top{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; margin-bottom:18px;
+    }
+    .brand{ display:flex; flex-direction:column; gap:2px; }
+    .brand .kicker{ font-size:12px; color:var(--muted); letter-spacing:.12em }
+    .brand .title{ font-size:20px; font-weight:700; letter-spacing:.02em }
+    .pillbar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .pill{
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.22);
+      color:var(--muted);
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      backdrop-filter: blur(6px);
+    }
+    .btn{
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.18);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      transition: transform .08s ease, border-color .15s ease, background .15s ease;
+      user-select:none;
+    }
+    .btn:hover{ border-color: rgba(140,255,201,.36); background: rgba(0,0,0,.26); }
+    .btn:active{ transform: translateY(1px); }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow: 0 18px 60px rgba(0,0,0,.45);
+      backdrop-filter: blur(10px);
+    }
+    .hero{
+      position:relative;
+      height: 280px;
+      overflow:hidden;
+      background:rgba(0,0,0,.25);
+    }
+    .hero img{
+      width:100%; height:100%;
+      object-fit:cover;
+      display:block;
+      filter: contrast(1.05) saturate(1.08);
+      transform: scale(1.02);
+    }
+    .hero::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(to bottom, rgba(0,0,0,.10), rgba(0,0,0,.55));
+      pointer-events:none;
+    }
+    .content{ padding: 18px 18px 16px; }
+    .narr{
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text);
+      margin: 0 0 14px;
+    }
+    .q{
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing:.01em;
+    }
+    .options{ display:grid; gap:10px; margin-top: 12px; }
+    .opt{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      padding: 12px 12px;
+      border-radius: 16px;
+      cursor:pointer;
+      transition: border-color .15s ease, background .15s ease, transform .08s ease;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .opt:hover{ border-color: rgba(140,255,201,.36); background: rgba(0,0,0,.26); }
+    .opt:active{ transform: translateY(1px); }
+    .opt .dot{
+      width:10px; height:10px; border-radius:50%;
+      margin-top:6px;
+      background: rgba(140,255,201,.35);
+      box-shadow: 0 0 0 6px rgba(140,255,201,.08);
+      flex:0 0 auto;
+    }
+    .opt .txt{ color: var(--text); font-size:15px; line-height:1.55; }
+    .footer{
+      display:flex; justify-content:space-between; align-items:center;
+      gap:10px; padding: 0 18px 18px;
+    }
+    .fadein{ animation: fade .22s ease both; }
+    @keyframes fade{ from{opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+
+    .results{ display:grid; gap:14px; padding: 18px; }
+    .resultCard{
+      border:1px solid var(--line);
+      background: var(--card2);
+      border-radius:20px;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 170px 1fr;
+      min-height: 170px;
+    }
+    .resultCard .pic{ background: rgba(0,0,0,.25); }
+    .resultCard .pic img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .resultCard .meta{ padding: 14px 14px 12px; }
+    .rTitle{ font-size:18px; font-weight:800; margin:0 0 6px; }
+    .rDesc{ margin:0 0 10px; color:var(--muted); line-height:1.6; font-size:14px; }
+    .assign{
+      display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center;
+      border:1px solid rgba(140,255,201,.26);
+      background: rgba(140,255,201,.10);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    @media (max-width: 560px){
+      .hero{ height: 220px; }
+      .resultCard{ grid-template-columns: 1fr; }
+      .resultCard .pic{ height: 210px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="vignette"></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="kicker">JUNGLE QUEST</div>
+        <div class="title">叢林遠征性向測驗</div>
+      </div>
+      <div class="pillbar">
+        <div class="pill" id="progressPill">準備中</div>
+        <button class="btn" id="restartBtn" style="display:none;">重新開始</button>
+      </div>
+    </div>
+
+    <div class="card fadein" id="card"></div>
+  </div>
+
+<script>
+const QUESTIONS = [{"narr": "霧像一層柔軟的布，悄悄罩住樹梢。你踏進叢林的第一步，背包忽然變得比想像中更重——你只能帶走一件能陪你走到最後的東西。", "img": "assets/q1.webp", "q": "你剛進入魔法叢林，背包只能帶一樣「屬性道具」", "opts": [["占卜魔藥，運用智慧繪製命運地圖", "A"], ["回音羅盤，得以透視真理，看穿一切", "B"], ["聖沙漏，得以掌控時間，追蹤生命", "C"], ["刺客刀劍組，穩定，才能行刺成功", "D"]]}, {"narr": "火光在夜裡顫動，像一顆不肯睡的心。隊伍第一次紮營，森林的聲音從四面八方湧來：蟲鳴、樹葉、遠處的低吼——時間不等人。", "img": "assets/q2.webp", "q": "你跟隊伍第一次紮營，資源有限、時間緊迫，你會先做什麼？", "opts": [["先把材料分類、建立清單與注重流程", "A"], ["先安排站位與分工，找人合作輪流交班", "B"], ["先照顧每個人的狀態、檢查環境，與他人同時做事", "C"], ["確認好營區安全後，開始主動與危險戰鬥", "D"]]}, {"narr": "你們來到秘境門前。符文像潮水一樣忽明忽暗，門扉忽開忽合，彷彿在測試你是否值得通過。卡住的瞬間，最容易看見一個人真正的本性。", "img": "assets/q3.webp", "q": "秘境大門發生異常，開開關關無法走下去，你會如何反省？", "opts": [["執行沒有控好：我要回頭逐步排除、確認好流程", "A"], ["可能是開門手法與角度：我需要穩定我的解鎖方式", "B"], ["門的狀態差異：再來幾次吧！無常是常見的事", "C"], ["可能是當下的節奏：我要把解鎖技術練到不受壓力影響", "D"]]}, {"narr": "林間露出一對光亮的眼。牠不逃、不怒，只靜靜看著你，像在等你先說明自己的意圖。你能感覺到，這是一頭「不傷人」但「很懂人」的神獸。", "img": "assets/q4.webp", "q": "你在叢林發現一頭無害的神獸，你會如何面對牠？", "opts": [["好酷喔！他是什麼屬性的啊？我來採點東西檢驗看看！", "A"], ["好酷喔！他身體裡面如何運作啊？用透視眼觀察", "B"], ["好酷喔！他能跑多快啊？力氣大嗎？能跟我當朋友嗎？", "C"], ["好酷喔！他裡面長怎樣啊？切開來看看好了", "D"]]}, {"narr": "天亮前，隊長丟來一疊又一疊任務紙。有人皺眉，有人裝睡。你知道，真正的遠征不是熱血時刻，而是那些「一點都不浪漫」的日常。", "img": "assets/q5.webp", "q": "隊長分發了堆討厭的工作給你，你最能接受哪個？", "opts": [["超紀律工作，嚴格遵守並記錄每次修改", "A"], ["特定日子裡會從下午連續加班到晚上八點多", "B"], ["被魔法定格，小精靈會一直在你手心裡大便尿尿，還懶得理你", "C"], ["常有受挫的感覺，成果來的又少又慢", "D"]]}, {"narr": "你抬頭望向樹冠之上的星光。每個人心裡都有一種「我做到了」的聲音：有人為細節顫抖，有人為洞察沉默，有人為互動大笑，也有人為手感而著迷。", "img": "assets/q6.webp", "q": "你心中的「冒險成就感」是？", "opts": [["見微知著，找到關鍵細節點", "A"], ["深入看見，理解事物的內在活動", "B"], ["從多元的互動中，分析出故事走向", "C"], ["完成高難度操作，覺得自己更強了", "D"]]}, {"narr": "咔的一聲，你踩到陷阱。狹小的地洞裡只有潮濕石壁與你的呼吸聲——沒有退路、沒有觀眾、沒有捷徑。你會怎麼讓自己撐過去？", "img": "assets/q7.webp", "q": "你中了陷阱，被關在狹小地洞一整天", "opts": [["還行，反正我本來就能按照流程做解謎一整天", "A"], ["還行，看著螢幕操作一整天蠻有趣的", "B"], ["還行，正讓好讓我能跟小精靈們玩遊戲一整天", "C"], ["還行，小地方讓我更能注意我的手感與節奏", "D"]]}, {"narr": "終於，你們抵達叢林深處的四條岔路。每條路都通往不同的工坊與試煉：有的需要耐心與紀律，有的需要讀懂回聲，有的需要聽懂生靈，也有的需要在壓力下保持手的穩。", "img": "assets/q8.webp", "q": "我沒梗了，你覺得哪個聽起來比較有興趣", "opts": [["用生化手段判讀蛋白質的關鍵意義（發炎程度、完整性）", "A"], ["幫老鼠掃超音波去看看器官的功能性、毒性影響", "B"], ["透過行為的表現差異（時間、力氣、互動）找到藥物與解釋", "C"], ["開刀手術造成心肌梗塞，並尋找有效藥物", "D"]]}];
+const ROLES = {"A": {"title": "卷軸鑄印師", "img": "assets/role_A.webp", "desc": "你擅長把混亂整理成可重現的秩序：看得細、做得穩、記得清楚。你相信答案藏在細節裡。", "track": "卷軸工坊"}, "B": {"title": "回音判讀者", "img": "assets/role_B.webp", "desc": "你喜歡看見「正在發生什麼」，把訊號翻譯成理解。你擅長判讀、對照與抓出關鍵變化。", "track": "回音觀測台"}, "C": {"title": "獸語記錄官", "img": "assets/role_C.webp", "desc": "你在互動裡讀故事：從行為、節奏、反應中推回原因。你能用耐心把線索串起來。", "track": "獸語檔案庫"}, "D": {"title": "赤心先鋒", "img": "assets/role_D.webp", "desc": "你在壓力下更清醒：手感、節奏、膽識與專注，讓你能完成需要高度操作的挑戰。", "track": "赤心戰場"}};
+const TRACK_TO_LAB = {"卷軸工坊": "Western blot", "回音觀測台": "心臟超音波", "獸語檔案庫": "行為實驗", "赤心戰場": "心肌梗塞手術"};
+
+const state = {
+  i: 0,
+  mode: "intro",
+  scores: {A:0,B:0,C:0,D:0},
+  picks: []
+};
+
+const elCard = document.getElementById("card");
+const elProgress = document.getElementById("progressPill");
+const elRestart = document.getElementById("restartBtn");
+
+function setProgress(text){ elProgress.textContent = text; }
+
+function resetAll(){
+  state.i = 0;
+  state.mode = "intro";
+  state.scores = {A:0,B:0,C:0,D:0};
+  state.picks = [];
+  elRestart.style.display = "none";
+  render();
+}
+
+function start(){
+  state.mode = "narr";
+  render();
+}
+
+function nextFromNarr(){
+  state.mode = "q";
+  render();
+}
+
+function choose(key){
+  state.picks[state.i] = key;
+  state.scores[key] += 1;
+
+  if (state.i >= QUESTIONS.length - 1){
+    state.mode = "result";
+  } else {
+    state.i += 1;
+    state.mode = "narr";
+  }
+  render();
+}
+
+function back(){
+  if (state.mode === "q"){
+    state.mode = "narr";
+    render();
+    return;
+  }
+  if (state.mode === "narr"){
+    if (state.i === 0){
+      state.mode = "intro";
+      render();
+      return;
+    }
+    const prev = state.i - 1;
+    const prevKey = state.picks[prev];
+    if (prevKey) state.scores[prevKey] -= 1;
+    state.picks[prev] = undefined;
+    state.i = prev;
+    state.mode = "q";
+    render();
+    return;
+  }
+}
+
+function computeWinners(){
+  const entries = Object.entries(state.scores);
+  const max = Math.max(...entries.map(([,v]) => v));
+  let winners = entries.filter(([,v]) => v === max).map(([k]) => k);
+
+  if (winners.length > 1 && winners.includes("D")){
+    const filtered = winners.filter(k => k !== "D");
+    if (filtered.length > 0) winners = filtered;
+  }
+  return winners;
+}
+
+function render(){
+  if (state.mode === "intro"){
+    setProgress("準備中");
+    elCard.innerHTML = `
+      <div class="hero"><img src="./assets/q1.webp" alt=""></div>
+      <div class="content">
+        <p class="narr">你將踏入一座會回應「你是誰」的叢林。每一次選擇，都會在樹影裡留下痕跡。</p>
+        <p class="narr" style="color:var(--muted); margin-top:-4px;">請依直覺作答，直到走到四條岔路的盡頭。</p>
+      </div>
+      <div class="footer">
+        <span class="pill">共 ${QUESTIONS.length} 章</span>
+        <button class="btn" onclick="start()">開始</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.mode === "narr"){
+    const q = QUESTIONS[state.i];
+    setProgress(`第 ${state.i+1} / ${QUESTIONS.length} 章`);
+    elRestart.style.display = "inline-block";
+    elCard.innerHTML = `
+      <div class="hero"><img src="${q.img}" alt=""></div>
+      <div class="content">
+        <p class="narr">${q.narr}</p>
+      </div>
+      <div class="footer">
+        <button class="btn" onclick="back()">返回</button>
+        <button class="btn" onclick="nextFromNarr()">繼續</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.mode === "q"){
+    const q = QUESTIONS[state.i];
+    setProgress(`第 ${state.i+1} / ${QUESTIONS.length} 章`);
+    elRestart.style.display = "inline-block";
+
+    const optsHTML = q.opts.map(([txt, key]) => `
+      <div class="opt" onclick="choose('${key}')">
+        <div class="dot"></div>
+        <div class="txt">${txt}</div>
+      </div>
+    `).join("");
+
+    elCard.innerHTML = `
+      <div class="hero"><img src="${q.img}" alt=""></div>
+      <div class="content">
+        <h2 class="q">${q.q}</h2>
+        <div class="options">${optsHTML}</div>
+      </div>
+      <div class="footer">
+        <button class="btn" onclick="back()">返回</button>
+        <span class="pill">選一個最像你的</span>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.mode === "result"){
+    setProgress("結果揭示");
+    elRestart.style.display = "inline-block";
+
+    const winners = computeWinners();
+    const cards = winners.map(k => {
+      const r = ROLES[k];
+      const lab = TRACK_TO_LAB[r.track] || r.track;
+      return `
+        <div class="resultCard">
+          <div class="pic"><img src="${r.img}" alt=""></div>
+          <div class="meta">
+            <div class="rTitle">${r.title}</div>
+            <p class="rDesc">${r.desc}</p>
+            <div class="assign">分流建議：${lab}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    elCard.innerHTML = `
+      <div class="hero"><img src="./assets/q8.webp" alt=""></div>
+      <div class="content">
+        <p class="narr">你走到岔路口，樹影收斂成一條清晰的路。</p>
+      </div>
+      <div class="results">${cards}</div>
+      <div class="footer">
+        <span class="pill">同分會顯示多個</span>
+        <button class="btn" onclick="resetAll()">再走一次</button>
+      </div>
+    `;
+    return;
+  }
+}
+
+elRestart.addEventListener("click", resetAll);
+render();
+</script>
+</body>
+</html>
